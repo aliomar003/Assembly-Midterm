@@ -1,104 +1,112 @@
-Equation
-result = (var1 + 2) / (var3 - var2)
-Selected Values
+## Question 1 Explanation
 
-The following values are used:
+The equation used in this program is:
 
-var1 = 8
-var2 = 2
-var3 = 7
+**result = (var1 + 2) / (var3 - var2)**
 
-result = (8 + 2) / (7 - 2)
-result = 10 / 5
-result = 2
+I selected these values:
 
-The quotient is 2, and the remainder is 0.
+* var1 = 8
+* var2 = 2
+* var3 = 7
 
-Assembly Code
+First, I calculated the numerator:
 
-Save this code in a file named question1.asm.
+**var1 + 2 = 8 + 2 = 10**
 
-; Question 1
-; var1 = 8, var2 = 2, var3 = 7, result = 2
-;
-; Equation:
-; result = (var1 + 2) / (var3 - var2)
-; result = (8 + 2) / (7 - 2)
-; result = 10 / 5
-; result = 2
-;
-; After the DIV instruction:
-; EAX contains the quotient: 2
-; EDX contains the remainder: 0
+Next, I calculated the denominator:
 
-section .data
-    var1        dd 8
-    var2        dd 2
-    var3        dd 7
+**var3 - var2 = 7 - 2 = 5**
 
-    message     db "Result = "
-    messageLen  equ $ - message
+Then, I divided the numerator by the denominator:
 
-    newline     db 10
+**10 / 5 = 2**
 
-section .bss
-    result      resb 1
-    quotient    resd 1
-    remainder   resd 1
+Therefore, the quotient is **2**, and the remainder is **0**.
 
-section .text
-    global _start
+### Assembly Program Explanation
 
-_start:
-    ; Calculate the numerator: var1 + 2
-    mov eax, [var1]
-    add eax, 2
+The three variables are declared in the `.data` section:
 
-    ; Calculate the denominator: var3 - var2
-    mov ebx, [var3]
-    sub ebx, [var2]
+```asm
+var1 dd 8
+var2 dd 2
+var3 dd 7
+```
 
-    ; EDX must be cleared before unsigned division
-    mov edx, 0
+The `dd` instruction reserves four bytes for each integer.
 
-    ; Divide EDX:EAX by EBX
-    ; Quotient goes into EAX
-    ; Remainder goes into EDX
-    div ebx
+The program begins by moving `var1` into the `EAX` register:
 
-after_div:
-    ; Save the quotient and remainder
-    mov [quotient], eax
-    mov [remainder], edx
+```asm
+mov eax, [var1]
+add eax, 2
+```
 
-    ; Convert the quotient from an integer to ASCII
-    add al, '0'
-    mov [result], al
+After these instructions, `EAX` contains the numerator:
 
-    ; Display "Result = "
-    mov eax, 4
-    mov ebx, 1
-    mov ecx, message
-    mov edx, messageLen
-    int 0x80
+**8 + 2 = 10**
 
-    ; Display the result
-    mov eax, 4
-    mov ebx, 1
-    mov ecx, result
-    mov edx, 1
-    int 0x80
+Next, the program moves `var3` into the `EBX` register and subtracts `var2`:
 
-    ; Display a new line
-    mov eax, 4
-    mov ebx, 1
-    mov ecx, newline
-    mov edx, 1
-    int 0x80
+```asm
+mov ebx, [var3]
+sub ebx, [var2]
+```
 
-    ; Exit the program
-    mov eax, 1
-    mov ebx, 0
-    int 0x80
-Expected Console Output
+After these instructions, `EBX` contains the denominator:
+
+**7 - 2 = 5**
+
+Before using unsigned division, the `EDX` register must be cleared:
+
+```asm
+mov edx, 0
+```
+
+This is necessary because the `div` instruction divides the combined value in `EDX:EAX` by the specified register.
+
+The division is performed with:
+
+```asm
+div ebx
+```
+
+This divides the value in `EDX:EAX`, which is 10, by the value in `EBX`, which is 5.
+
+After the division:
+
+* `EAX` contains the quotient, which is 2.
+* `EDX` contains the remainder, which is 0.
+
+The program saves both values:
+
+```asm
+mov [quotient], eax
+mov [remainder], edx
+```
+
+The quotient is an integer, so it must be converted into an ASCII character before it can be displayed. This is done by adding the ASCII value of `'0'`:
+
+```asm
+add al, '0'
+mov [result], al
+```
+
+Because the quotient is 2, adding `'0'` converts it into the character `"2"`.
+
+The Linux `write` system call is then used to display:
+
+```text
 Result = 2
+```
+
+Finally, the program exits using the Linux exit system call:
+
+```asm
+mov eax, 1
+mov ebx, 0
+int 0x80
+```
+
+The final result is **2**, with a remainder of **0**.
